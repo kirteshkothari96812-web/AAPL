@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -75,9 +76,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.R
@@ -156,39 +162,54 @@ fun MainApp(
             },
             bottomBar = {
                 if (!useNavRail) {
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
                         tonalElevation = 2.dp,
-                        windowInsets = WindowInsets.navigationBars
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        APP_DESTINATIONS.forEach { dest ->
-                            val selected = uiState.activeTab == dest.tab
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { viewModel.selectTab(dest.tab) },
-                                icon = {
-                                    Icon(
-                                        imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                        contentDescription = stringResource(dest.labelRes)
-                                    )
-                                },
-                                label = {
-                                    Text(
-                                        text = stringResource(dest.labelRes),
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .windowInsetsPadding(WindowInsets.navigationBars)
+                        ) {
+                            NavigationBar(
+                                containerColor = Color.Transparent,
+                                tonalElevation = 0.dp,
+                                windowInsets = WindowInsets(0, 0, 0, 0)
+                            ) {
+                                APP_DESTINATIONS.forEach { dest ->
+                                    val selected = uiState.activeTab == dest.tab
+                                    NavigationBarItem(
+                                        selected = selected,
+                                        onClick = { viewModel.selectTab(dest.tab) },
+                                        icon = {
+                                            Icon(
+                                                imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
+                                                contentDescription = stringResource(dest.labelRes)
+                                            )
+                                        },
+                                        label = {
+                                            Text(
+                                                text = stringResource(dest.labelRes),
+                                                style = MaterialTheme.typography.labelSmall.copy(
+                                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                                ),
+                                                maxLines = 1
+                                            )
+                                        },
+                                        colors = NavigationBarItemDefaults.colors(
+                                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                         ),
-                                        maxLines = 1
+                                        modifier = Modifier.testTag("nav_tab_${dest.tab.route}")
                                     )
-                                },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                ),
-                                modifier = Modifier.testTag("nav_tab_${dest.tab.route}")
+                                }
+                            }
+                            BizFlowFooter(
+                                onOpenAbout = { viewModel.openSettings(scrollToAbout = true) }
                             )
                         }
                     }
@@ -339,6 +360,14 @@ fun MainApp(
                             )
                         }
                     }
+                    if (useNavRail) {
+                        BizFlowFooter(
+                            onOpenAbout = { viewModel.openSettings(scrollToAbout = true) },
+                            modifier = Modifier
+                                .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+                                .windowInsetsPadding(WindowInsets.navigationBars)
+                        )
+                    }
                 }
             }
         }
@@ -350,6 +379,7 @@ fun MainApp(
             currentUrl = uiState.webAppUrl,
             productCount = uiState.products.size,
             isBusy = uiState.isBusyAction,
+            scrollToAbout = uiState.scrollToAboutOnOpen,
             onDismiss = viewModel::closeSettings,
             onSaveAndSync = viewModel::saveWebAppUrlAndSync,
             onPushInitialStock = viewModel::pushInitialStockToSheet,
@@ -597,3 +627,50 @@ private fun BlankSheetBanner(
         }
     }
 }
+
+@Composable
+private fun BizFlowFooter(
+    onOpenAbout: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val prefix = stringResource(R.string.footer_dev_prefix)
+    val brand = stringResource(R.string.bizflow_brand_name)
+    val footerText = buildAnnotatedString {
+        append(prefix)
+        withStyle(
+            SpanStyle(
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold
+            )
+        ) {
+            append(brand)
+        }
+    }
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onOpenAbout)
+                .padding(horizontal = 12.dp, vertical = 7.dp)
+                .testTag("bizflow_footer"),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = footerText,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 11.sp,
+                    letterSpacing = 0.15.sp
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+

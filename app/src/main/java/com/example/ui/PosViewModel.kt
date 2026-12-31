@@ -76,6 +76,7 @@ private data class WorkingUiState(
     val showAddProductModal: Boolean = false,
     // Modals & banners
     val showSettingsModal: Boolean = false,
+    val scrollToAboutOnOpen: Boolean = false,
     val dismissedNoUrlBanner: Boolean = false
 )
 
@@ -109,6 +110,7 @@ data class PosUiState(
     val showAddProductModal: Boolean = false,
     // Settings & Banners
     val showSettingsModal: Boolean = false,
+    val scrollToAboutOnOpen: Boolean = false,
     val dismissedNoUrlBanner: Boolean = false
 ) {
     val grandTotal: Double
@@ -179,6 +181,7 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
             editingProduct = working.editingProduct,
             showAddProductModal = working.showAddProductModal,
             showSettingsModal = working.showSettingsModal,
+            scrollToAboutOnOpen = working.scrollToAboutOnOpen,
             dismissedNoUrlBanner = working.dismissedNoUrlBanner
         )
     }.stateIn(
@@ -198,12 +201,12 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
         workingState.update { it.copy(activeTab = tab) }
     }
 
-    fun openSettings() {
-        workingState.update { it.copy(showSettingsModal = true) }
+    fun openSettings(scrollToAbout: Boolean = false) {
+        workingState.update { it.copy(showSettingsModal = true, scrollToAboutOnOpen = scrollToAbout) }
     }
 
     fun closeSettings() {
-        workingState.update { it.copy(showSettingsModal = false) }
+        workingState.update { it.copy(showSettingsModal = false, scrollToAboutOnOpen = false) }
     }
 
     fun dismissNoUrlBanner() {

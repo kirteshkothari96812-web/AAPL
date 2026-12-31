@@ -77,4 +77,14 @@
     <string name="settings_push_initial">Push Initial Stock to Google Sheet</string>
     <string name="settings_import_json">Import Full Product Catalog (JSON)</string>
     <string name="settings_close">Close</string>
+
+    <!-- Developer Branding (BizFlow Studio) -->
+    <string name="footer_dev_prefix">Designed &amp; Developed by </string>
+    <string name="bizflow_brand_name">BizFlow Studio</string>
+    <string name="bizflow_subtitle">by Kirtesh Kothari</string>
+    <string name="bizflow_tagline">Designed, Developed &amp; Maintained by BizFlow Studio</string>
+    <string name="bizflow_version_pill">App Version 1.0.0</string>
+    <string name="bizflow_action_whatsapp">WhatsApp Support</string>
+    <string name="bizflow_action_instagram">Instagram</string>
+    <string name="bizflow_action_email">Email</string>
 </resources>
