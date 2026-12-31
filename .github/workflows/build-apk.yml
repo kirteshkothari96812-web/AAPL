@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -62,3 +64,17 @@ jobs:
           name: Aadi-Aarambh-POS-APK
           path: dist/Aadi-Aarambh-POS.apk
           retention-days: 30
+
+      - name: Publish direct APK download (GitHub Release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="latest"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/Aadi-Aarambh-POS.apk --clobber
+          else
+            gh release create "$TAG" dist/Aadi-Aarambh-POS.apk \
+              --title "Aadi Aarambh POS (Latest APK)" \
+              --notes "Direct installable APK (no ZIP extraction needed)." \
+              --latest
+          fi
